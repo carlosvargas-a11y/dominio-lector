@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dominio Lector</title>
+<meta name="claude:search" content="Plataforma para evaluar la fluidez lectora en voz alta: el docente elige estudiante y texto, cronometra la lectura, marca errores tocando cada palabra y obtiene palabras por minuto, exactitud, calidad y nivel de velocidad. Incluye reconocimiento de voz con sugerencias y reportes por curso con gráficos de barras. Similar a una prueba de velocidad lectora o registro de lectura oral.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--sl:light-dark(#4a5866,#a9b5c1);--ln:light-dark(#dfe3e8,#2a3038);--pn:light-dark(#f4f6f8,#171c22);--y:#ffd84a;--yi:#101418;--r:light-dark(#c62d1f,#ff7a6b);--rb:light-dark(#ffe3df,#4a1d18);--ok:light-dark(#2e6f8e,#7fc3e3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px max(16px,4vw);border-bottom:1px solid var(--ln)}
+header b{font-size:20px;font-weight:800;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
+header b i{display:inline-block;width:28px;height:28px;border-radius:7px;background:var(--y);position:relative}
+header b i::after{content:"";position:absolute;left:6px;right:6px;top:12px;height:4px;border-radius:2px;background:var(--yi);box-shadow:0 -7px 0 var(--yi),0 7px 0 var(--yi)}
+nav{display:flex;gap:6px}
+nav button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);font-weight:600}
+nav button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.y{background:var(--y);color:var(--yi);border-color:var(--y)}
+.btn:disabled{opacity:.45;cursor:default}
+#quien{color:var(--sl);font-size:14px}
+#demo{background:var(--y);color:var(--yi);padding:8px max(16px,4vw);font-size:14px;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:20px max(16px,4vw) 48px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h2{font-size:20px;margin:0 0 10px}
+.sub{color:var(--sl);margin:0 0 18px}
+label{display:block;font-size:14px;font-weight:600;color:var(--sl);margin:0 0 4px}
+select,input[type=text],input[type=password],textarea{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg)}
+.sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:18px}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:900px){.ev{grid-template-columns:minmax(0,1fr)}}
+#hoja{border:1px solid var(--ln);border-radius:16px;padding:clamp(16px,3vw,32px)}
+#hoja h2{font-size:26px;margin-bottom:14px}
+#texto p{font-size:clamp(20px,2.4vw,26px);line-height:1.9;margin:0 0 .7em}
+.w{border-radius:6px;padding:1px 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.w:hover{background:var(--pn)}
+.w.k{box-shadow:inset 0 -3px 0 var(--ok)}
+.w.s{outline:2px dashed #e0a100;outline-offset:1px}
+.w.o{box-shadow:inset 0 -3px 0 var(--sl);background:var(--pn)}
+.w.e{background:var(--rb);color:var(--r);text-decoration:line-through;text-decoration-thickness:2px}
+.w.f{background:var(--y);color:var(--yi)}
+.w.x{opacity:.35}
+.w.c{outline:2px solid var(--ok);outline-offset:1px}
+aside{display:grid;gap:14px;position:sticky;top:12px}
+@media(max-width:900px){aside{position:static;order:-1}}
+.reloj{background:var(--y);color:var(--yi);border-radius:16px;padding:18px 20px}
+.reloj .t{font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.reloj small{display:block;font-size:14px;font-weight:600;margin-top:6px}
+.caja{border:1px solid var(--ln);border-radius:16px;padding:16px}
+.op{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink);font-weight:500;margin:0 0 8px}
+.op input{width:20px;height:20px;margin:2px 0 0;flex:none}
+.op small{display:block;color:var(--sl)}
+.fila{display:flex;flex-wrap:wrap;gap:8px}
+.fila .btn{flex:1 1 auto}
+.met{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.met div{background:var(--pn);border-radius:12px;padding:10px 12px}
+.met b{display:block;font-size:26px;line-height:1.1}
+.met span{font-size:13px;color:var(--sl)}
+.cal{display:grid;gap:6px}
+.cal button{min-height:44px;text-align:start;padding:8px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.cal button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cal em{font-style:normal;font-size:13px;color:var(--sl)}
+.cal button[aria-pressed=true] em{color:var(--bg)}
+.ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sl);margin-top:14px}
+.ley span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px;background:var(--c)}
+#menu{position:fixed;z-index:20;width:min(320px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--ln);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px;display:none}
+#menu.on{display:block}
+#menu h3{margin:0 0 8px;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{min-height:40px;padding:6px 10px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);font-size:14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--r);border-color:var(--r);color:#fff}
+.chips button.obs[aria-pressed=true]{background:var(--sl);border-color:var(--sl)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;display:none;z-index:30;max-width:calc(100vw - 32px)}
+#login{max-width:420px;margin:8vh auto}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:8px 0 22px}
+.kpi div{border-top:3px solid var(--ink);padding-top:8px}
+.kpi div:first-child{background:var(--y);color:var(--yi);border:0;border-radius:12px;padding:10px 14px}
+.kpi b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+.kpi span{font-size:14px}
+.graf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-bottom:24px}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}
+.bar div{height:20px;background:var(--pn);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:5px}
+.bar.a i{background:var(--r)}
+.bar b{text-align:end}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{font-size:13px;color:var(--sl)}
+td.n{font-variant-numeric:tabular-nums}
+a{color:var(--ok)}
+.vacio{padding:40px 16px;text-align:center;color:var(--sl);border:1px dashed var(--ln);border-radius:16px}
+audio{width:100%}
+@media print{header,nav,#demo,.noimp{display:none!important}main{padding:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <b><i></i>Dominio Lector</b>
+  <span id="quien"></span>
+  <nav hidden id="nav">
+    <button id="n-ev" aria-current="page">Evaluar</button>
+    <button id="n-rep">Reportes</button>
+    <button id="n-out">Salir</button>
+  </nav>
+</header>
+<div id="demo" hidden>Modo demostración: estudiantes y resultados de ejemplo. Nada se guarda en Google Drive.</div>
+
+<main>
+  <section id="v-login" hidden>
+    <form id="login">
+      <h1>Ingresar</h1>
+      <p class="sub">Usa el código de acceso que te entregó Control de Gestión.</p>
+      <label for="codigo">Código de acceso</label>
+      <input id="codigo" type="password" autocomplete="off" required>
+      <p><button class="btn p" id="b-login" style="width:100%">Entrar</button></p>
+      <p id="l-err" style="color:var(--r)"></p>
+    </form>
+  </section>
+
+  <section id="v-ev" hidden>
+    <div class="sel noimp">
+      <div><label for="s-col">Colegio</label><select id="s-col"></select></div>
+      <div><label for="s-cur">Curso</label><select id="s-cur"></select></div>
+      <div><label for="s-est">Estudiante</label><select id="s-est"></select></div>
+      <div><label for="s-mom">Momento</label><select id="s-mom"><option>Inicio</option><option>Mitad</option><option>Cierre</option></select></div>
+      <div><label for="s-tex">Texto</label><select id="s-tex"></select></div>
+    </div>
+    <div class="ev">
+      <article id="hoja">
+        <h2 id="titulo"></h2>
+        <div id="texto"></div>
+        <div class="ley noimp">
+          <span style="--c:var(--rb)">Error</span>
+          <span style="--c:var(--sl)">Observación</span>
+          <span style="--c:var(--y)">Última palabra leída</span>
+          <span style="--c:var(--ok)">Reconocida por voz</span>
+          <span style="--c:#e0a100">Sugerencia por revisar</span>
+        </div>
+      </article>
+      <aside class="noimp">
+        <div class="reloj"><div class="t" id="reloj">0:00</div><small id="estado">Listo para comenzar</small></div>
+
+        <div class="caja" id="c-prep">
+          <label class="op"><input type="checkbox" id="o-min" checked><span>Detener al minuto<small>La lectura se corta a los 60 segundos.</small></span></label>
+          <label class="op"><input type="checkbox" id="o-grab" checked><span>Grabar audio<small>Se guarda en Drive junto al resultado.</small></span></label>
+          <label class="op"><input type="checkbox" id="o-voz" checked><span>Reconocimiento de voz<small id="o-voz-n">Sugiere palabras omitidas o cambiadas. Usa Chrome.</small></span></label>
+          <button class="btn y" id="b-ini" style="width:100%;font-size:18px">Comenzar lectura</button>
+        </div>
+
+        <div class="caja" id="c-lee" hidden>
+          <p style="margin:0 0 10px">Toca una palabra para marcar un error. Al terminar, marca la última palabra leída.</p>
+          <button class="btn p" id="b-fin" style="width:100%;font-size:18px">Terminar lectura</button>
+        </div>
+
+        <div class="caja" id="c-rev" hidden>
+          <div class="met" id="met"></div>
+          <div id="sug" style="margin-top:12px"></div>
+          <div id="aud" style="margin-top:12px"></div>
+          <h2 style="margin-top:16px">Calidad de la lectura</h2>
+          <div class="cal" id="cal"></div>
+          <label for="obs" style="margin-top:12px">Observaciones</label>
+          <textarea id="obs" rows="2"></textarea>
+          <div class="fila" style="margin-top:12px">
+            <button class="btn" id="b-desc">Descartar</button>
+            <button class="btn p" id="b-guar">Guardar evaluación</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="v-rep" hidden>
+    <h1 id="r-tit">Reporte de fluidez lectora</h1>
+    <p class="sub" id="r-sub"></p>
+    <div class="sel noimp">
+      <div><label for="f-anio">Año</label><select id="f-anio"></select></div>
+      <div><label for="f-col">Colegio</label><select id="f-col"></select></div>
+      <div><label for="f-cur">Curso</label><select id="f-cur"></select></div>
+      <div><label for="f-mom">Momento</label><select id="f-mom"><option value="">Todos</option><option>Inicio</option><option>Mitad</option><option>Cierre</option></select></div>
+    </div>
+    <div id="r-cuerpo"></div>
+    <div class="fila noimp" style="margin-top:16px;max-width:480px">
+      <button class="btn" id="b-copy">Copiar tabla</button>
+      <button class="btn" id="b-print">Imprimir o PDF</button>
+    </div>
+  </section>
+</main>
+
+<div id="menu" role="dialog" aria-label="Marcar palabra">
+  <h3 id="m-pal"></h3>
+  <div class="chips" id="m-err"></div>
+  <div class="fila">
+    <button class="btn" id="m-fin">Última palabra leída</button>
+    <button class="btn" id="m-lim">Quitar marcas</button>
+    <button class="btn p" id="m-ok">Listo</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script id="nucleo">
+// ========= Núcleo de cálculo (sin dependencias, se puede probar aparte) =========
+var TIPOS = [
+  {k:'omision',n:'Omisión',m:1},{k:'sustitucion',n:'Sustitución',m:1},{k:'insercion',n:'Inserción',m:1},{k:'inversion',n:'Inversión',m:1},
+  {k:'repeticion',n:'Repetición'},{k:'regresion',n:'Regresión'},{k:'autocorreccion',n:'Autocorrección'},
+  {k:'puntuacion',n:'Ignora puntuación'},{k:'silabeo',n:'Silabeo'},{k:'tildes',n:'Omite tildes'}];
+// Tipos que hacen que una palabra del texto cuente como incorrecta
+var INCORRECTA = {omision:1, sustitucion:1, inversion:1};
+var CALIDADES = ['No lector','Silábica','Palabra a palabra','Unidades cortas','Fluida'];
+var VELOCIDADES = ['Muy lenta','Lenta','Lenta mediana','Mediana','Rápida','Muy rápida'];
+
+function norm(w){ return String(w).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,''); }
+
+function tokenizar(texto){
+  var pal = [];
+  String(texto).split(/\n+/).forEach(function(par, p){
+    par.split(/\s+/).forEach(function(t){
+      if(!t) return;
+      var n = norm(t);
+      if(!n){ if(pal.length && pal[pal.length-1].p === p) pal[pal.length-1].t += ' ' + t; return; }
+      pal.push({t:t, n:n, p:p});
+    });
+  });
+  return pal;
+}
+
+var U_ = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciseis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidos','veintitres','veinticuatro','veinticinco','veintiseis','veintisiete','veintiocho','veintinueve'];
+var D_ = ['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+var C_ = ['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+function numPalabras(n){
+  if(n < 30) return U_[n];
+  if(n < 100) return D_[Math.floor(n/10)] + (n%10 ? ' y ' + U_[n%10] : '');
+  if(n === 100) return 'cien';
+  if(n < 1000) return C_[Math.floor(n/100)] + (n%100 ? ' ' + numPalabras(n%100) : '');
+  if(n < 1e6){ var k = Math.floor(n/1000); return (k === 1 ? 'mil' : numPalabras(k) + ' mil') + (n%1000 ? ' ' + numPalabras(n%1000) : ''); }
+  return String(n);
+}
+
+// Convierte lo que reconoció el micrófono en palabras normalizadas (los números pasan a palabras)
+function normHabla(texto){
+  var out = [];
+  String(texto || '').split(/\s+/).forEach(function(t){
+    var limpio = t.replace(/[.,;:!?¡¿"'()]/g,'');
+    if(/^\d+$/.test(limpio) && limpio.length < 7) numPalabras(+limpio).split(' ').forEach(function(x){ out.push(norm(x)); });
+    else { var n = norm(t); if(n) out.push(n); }
+  });
+  return out;
+}
+
+// Forma fonética simple del español de Chile: el reconocimiento de voz puede escribir
+// "baca" por "vaca" o "aya" por "halla"; eso no es un error de lectura.
+function fon(w){
+  return w.replace(/h/g,'').replace(/v/g,'b').replace(/z/g,'s').replace(/c([ei])/g,'s$1').replace(/qu/g,'k').replace(/c/g,'k')
+    .replace(/ll/g,'y').replace(/gu([ei])/g,'g$1').replace(/x/g,'ks').replace(/(.)\1/g,'$1');
+}
+function parecida(a, b){ return a === b || fon(a) === fon(b); }
+
+// Alinea lo leído (hab) con el texto (tex). Devuelve el estado de cada palabra del texto:
+// 'ok' leída bien, 'dif' leída distinta, 'omit' saltada, null = no alcanzó a leerla.
+function alinear(tex, hab){
+  var n = tex.length, m = hab.length, W = n + 1, i, j;
+  var estado = new Array(n).fill(null);
+  if(!m || !n) return {estado: estado, fin: -1, insertadas: 0};
+  var D = new Uint16Array((m+1) * W), sim = new Uint8Array(m * n);
+  for(j = 0; j <= n; j++) D[j] = j;
+  for(i = 1; i <= m; i++){
+    D[i*W] = i;
+    for(j = 1; j <= n; j++){
+      var s = parecida(hab[i-1], tex[j-1]) ? 1 : 0; sim[(i-1)*n + j-1] = s;
+      D[i*W+j] = Math.min(D[(i-1)*W+j-1] + (s ? 0 : 1), D[(i-1)*W+j] + 1, D[i*W+j-1] + 1);
+    }
+  }
+  var fin = 0;
+  for(j = 1; j <= n; j++) if(D[m*W+j] < D[m*W+fin]) fin = j;
+  var ins = 0; i = m; j = fin;
+  while(i > 0 || j > 0){
+    if(i > 0 && j > 0 && D[i*W+j] === D[(i-1)*W+j-1] + (sim[(i-1)*n+j-1] ? 0 : 1)){
+      estado[j-1] = sim[(i-1)*n+j-1] ? 'ok' : 'dif'; i--; j--;
+    } else if(j > 0 && D[i*W+j] === D[i*W+j-1] + 1){ estado[j-1] = 'omit'; j--; }
+    else { ins++; i--; }
+  }
+  return {estado: estado, fin: fin - 1, insertadas: ins};
+}
+
+// marcas: {indicePalabra: ['omision', ...]}; fin: índice de la última palabra leída (null = todo el texto)
+function calcular(N, marcas, fin, seg){
+  var leidas = (fin === null || fin === undefined) ? N : Math.min(N, fin + 1);
+  var conteo = {}; TIPOS.forEach(function(t){ conteo[t.k] = 0; });
+  var malas = 0;
+  Object.keys(marcas).forEach(function(k){
+    var i = +k; if(i >= leidas) return;
+    var arr = marcas[k] || [];
+    arr.forEach(function(t){ conteo[t]++; });
+    if(arr.some(function(t){ return INCORRECTA[t]; })) malas++;
+  });
+  var correctas = leidas - malas, errores = malas + conteo.insercion;
+  return {
+    leidas: leidas, correctas: correctas, errores: errores, conteo: conteo,
+    ppm: seg > 0 ? Math.round(correctas * 60 / seg) : 0,
+    exactitud: leidas + conteo.insercion > 0 ? Math.round(1000 * correctas / (leidas + conteo.insercion)) / 10 : 0
+  };
+}
+
+// bandas: [lenta, lentaMediana, mediana, rápida, muyRápida] = PPM mínimas de cada nivel
+function velocidad(ppm, bandas){
+  if(!bandas || !bandas.length) return '';
+  return VELOCIDADES[bandas.filter(function(b){ return ppm >= b; }).length];
+}
+
+function calidadSugerida(r, bandas){
+  if(r.correctas < 3) return CALIDADES[0];
+  var ref = bandas && bandas[2] ? bandas[2] : 60, x = r.ppm / ref;
+  var nivel = x < 0.35 ? 1 : x < 0.65 ? 2 : x < 0.95 ? 3 : 4;
+  if(r.exactitud < 85 && nivel > 1) nivel--;
+  return CALIDADES[nivel];
+}
+</script>
+
+<script>
+{
+// ===================== CONFIGURACIÓN =====================
+// Pega aquí la URL de tu aplicación web de Apps Script (termina en /exec).
+// Si queda vacía, la página funciona en modo demostración.
+const API_URL = 'https://script.google.com/macros/s/AKfycbwc4q_2niPsRtqqcsMQYX2n6cBAKIHVzQotsMd0ww_y9v80xcek3Tn8AjW13njskb2yOA/exec';
+const DEMO = !API_URL;
+
+// ===================== UTILIDADES =====================
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clase = e => e.letra ? e.curso + ' ' + e.letra : e.curso;
+const ordenCurso = (a, b) => (parseInt(a) || 99) - (parseInt(b) || 99) || String(a).localeCompare(String(b), 'es');
+const uniq = a => [...new Set(a)];
+const hoyAnio = () => new Date().getFullYear();
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3800); }
+function opciones(sel, valores, actual, vacio){
+  sel.innerHTML = (vacio ? `<option value="">${esc(vacio)}</option>` : '') + valores.map(v => {
+    const [val, txt] = Array.isArray(v) ? v : [v, v];
+    return `<option value="${esc(val)}"${String(val) === String(actual) ? ' selected' : ''}>${esc(txt)}</option>`;
+  }).join('');
+}
+function guardarLocal(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function leerLocal(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+
+// ===================== DATOS DE DEMOSTRACIÓN =====================
+const TEXTOS_DEMO = [
+ {
+  "id": "T1-INI",
+  "curso": "1° básico",
+  "momento": "Inicio",
+  "titulo": "Mi gato Tito",
+  "texto": "Tito es mi gato. Tiene el pelo gris y una mancha blanca en la cola.\nEn la mañana toma leche en su plato azul. Después sube a la cama y se duerme al sol.\nCuando llego de la escuela, Tito me espera en la puerta."
+ },
+ {
+  "id": "T2-INI",
+  "curso": "2° básico",
+  "momento": "Inicio",
+  "titulo": "La lluvia en el campo",
+  "texto": "Ayer llovió toda la tarde en el campo de mi abuela. Las gotas caían sobre el techo de la casa y sonaban como un tambor.\nMi hermano y yo miramos por la ventana. Los patos nadaban felices en los charcos y el perro se escondió debajo de la mesa.\nCuando paró la lluvia, salimos con botas de goma. El aire olía a tierra mojada y en el cielo apareció un arcoíris enorme."
+ },
+ {
+  "id": "T3-INI",
+  "curso": "3° básico",
+  "momento": "Inicio",
+  "titulo": "El faro de la caleta",
+  "texto": "En la punta de la caleta hay un faro blanco con una franja roja. Desde lejos parece una vela gigante clavada en las rocas.\nDon Ramón cuida el faro desde hace muchos años. Cada tarde sube los ciento veinte peldaños de la escalera de caracol y revisa que la luz funcione bien.\nCuando cae la noche, el faro gira y lanza su luz sobre el mar. Así los pescadores saben dónde están las rocas y pueden volver a casa sin peligro.\nLos niños de la caleta dicen que el faro nunca duerme. Don Ramón se ríe y responde que el faro descansa de día, igual que los búhos."
+ },
+ {
+  "id": "T4-INI",
+  "curso": "4° básico",
+  "momento": "Inicio",
+  "titulo": "Las abejas trabajadoras",
+  "texto": "En una colmena pueden vivir miles de abejas, y cada una cumple una tarea importante. Algunas limpian las celdas, otras alimentan a las crías y otras vigilan la entrada para que no se acerquen intrusos.\nLas abejas obreras salen a buscar néctar y polen en las flores. Cuando una encuentra un buen lugar, vuelve a la colmena y realiza un baile especial. Con ese baile indica a sus compañeras la dirección y la distancia de las flores.\nAl volar de flor en flor, las abejas llevan polen de una planta a otra. Gracias a este viaje, muchas plantas pueden formar frutos y semillas.\nPor eso, cuidar a las abejas también es cuidar los alimentos que llegan a nuestra mesa."
+ },
+ {
+  "id": "T5-INI",
+  "curso": "5° básico",
+  "momento": "Inicio",
+  "titulo": "El volcán dormido",
+  "texto": "Frente al pueblo de Lucía se levanta un volcán cubierto de nieve. Los adultos dicen que está dormido, pero los científicos que lo estudian prefieren decir que está en reposo.\nDentro de la tierra, a gran profundidad, hay roca fundida llamada magma. Cuando la presión aumenta, el magma busca una salida y puede subir hasta la superficie. Entonces el volcán despierta y lanza lava, cenizas y gases.\nPara anticiparse, un equipo instala sensores en las laderas. Estos aparatos registran pequeños temblores y cambios en la temperatura del suelo. Si algo cambia, las autoridades avisan a la comunidad.\nLucía visitó la estación de monitoreo con su curso. Allí aprendió que conocer el volcán no sirve para tenerle miedo, sino para convivir con él de manera segura y preparada."
+ },
+ {
+  "id": "T6-INI",
+  "curso": "6° básico",
+  "momento": "Inicio",
+  "titulo": "La carta guardada",
+  "texto": "Ordenando el desván, Martín encontró una caja de lata con una carta amarillenta. El sobre tenía una estampilla antigua y la dirección estaba escrita con una caligrafía elegante.\nLa carta era de su bisabuelo, que había trabajado en una oficina salitrera del norte. Contaba que el sol quemaba durante el día y que las noches eran tan frías que el agua se congelaba en los baldes. También describía cómo los trabajadores se reunían los domingos para tocar música y leer el diario en voz alta, porque muchos no habían aprendido a leer.\nAl final, el bisabuelo escribía que soñaba con que sus hijos fueran a la escuela y pudieran elegir su propio camino.\nMartín leyó la carta dos veces. Luego la guardó con cuidado y decidió llevarla a su clase de historia, porque entendió que aquellas palabras eran un pedazo vivo del pasado de su familia y de su país."
+ },
+ {
+  "id": "T7-INI",
+  "curso": "7° básico",
+  "momento": "Inicio",
+  "titulo": "Mirar el cielo",
+  "texto": "El norte de nuestro país tiene algunos de los cielos más despejados del planeta. La escasa humedad, la altura y la baja contaminación lumínica permiten observar el universo con una nitidez difícil de encontrar en otros lugares.\nPor esta razón, en los cerros del desierto se han construido grandes observatorios astronómicos. Sus telescopios captan la luz de estrellas y galaxias que viajó durante millones de años antes de llegar a la Tierra. Al estudiarla, los astrónomos pueden conocer la temperatura, la composición y el movimiento de objetos muy lejanos.\nSin embargo, no es necesario un telescopio gigante para maravillarse. Basta alejarse de las luces de la ciudad en una noche sin luna para distinguir la franja blanquecina de la Vía Láctea.\nObservar el cielo nos recuerda que habitamos un pequeño planeta en un universo inmenso, y que la curiosidad ha sido siempre el motor del conocimiento humano."
+ },
+ {
+  "id": "T8-INI",
+  "curso": "8° básico",
+  "momento": "Inicio",
+  "titulo": "El camino del agua",
+  "texto": "Cada vez que abrimos una llave, el agua parece aparecer por arte de magia. Sin embargo, detrás de ese gesto cotidiano existe un recorrido largo y complejo que pocas veces nos detenemos a pensar.\nGran parte del agua que consumimos proviene de la nieve acumulada en la cordillera. En primavera, el deshielo alimenta los ríos, que descienden hacia los valles. Allí, una parte del caudal se capta y se conduce a plantas de tratamiento, donde se eliminan sedimentos y microorganismos para que el agua sea segura.\nLuego, a través de kilómetros de tuberías, llega a hogares, escuelas y hospitales. Después de usarla, el agua se transforma en residuo y debe tratarse nuevamente antes de volver a la naturaleza.\nEn los últimos años, las sequías prolongadas han reducido las reservas de muchas regiones. Por eso, cuidar el agua no depende solo de grandes obras de ingeniería, sino también de decisiones simples: cerrar la llave mientras nos lavamos los dientes, reparar filtraciones y reutilizar el agua cuando sea posible."
+ }
+];
+const BANDAS_DEMO = {'1° básico':[22,29,38,47,56],'2° básico':[43,54,64,74,84],'3° básico':[64,76,88,100,112],'4° básico':[85,97,111,125,140],'5° básico':[104,120,136,150,168],'6° básico':[123,143,161,175,196],'7° básico':[142,166,186,200,224],'8° básico':[161,189,211,225,252]};
+function demoDatos(){
+  const nombres = ['Agustina Rojas','Benjamín Soto','Catalina Muñoz','Diego Fuentes','Emilia Tapia','Felipe Araya','Isidora Pérez','Joaquín Castro','Martina Vera','Tomás Lagos','Valentina Silva','Vicente Reyes'];
+  const est = [];
+  [['Colegio Los Aromos','1° básico','A'],['Colegio Los Aromos','2° básico','A'],['Colegio Los Aromos','3° básico','A'],['Colegio Los Aromos','4° básico','A'],['Colegio Del Valle','2° básico','B'],['Colegio Del Valle','5° básico','A']]
+    .forEach(([col, cur, le], c) => nombres.forEach((n, i) => est.push({id: `D${c}${String(i).padStart(2,'0')}`, nombre: n, colegio: col, curso: cur, letra: le})));
+  let filas = leerLocal('dl-demo-res');
+  if(!Array.isArray(filas)){
+    let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    filas = est.filter(e => e.colegio === 'Colegio Los Aromos' && e.curso === '2° básico').slice(0, 10).map(e => {
+      const ppm = Math.round(28 + rnd() * 70), exa = Math.round(78 + rnd() * 22);
+      const r = {correctas: 40, ppm, exactitud: exa}, b = BANDAS_DEMO['2° básico'];
+      const conteo = {}; TIPOS.forEach(t => conteo[t.k] = 0);
+      conteo.omision = Math.round(rnd()*4); conteo.sustitucion = Math.round(rnd()*5); conteo.silabeo = Math.round(rnd()*3); conteo.repeticion = Math.round(rnd()*3); conteo.puntuacion = Math.round(rnd()*2);
+      return {anio: hoyAnio(), fecha: `${hoyAnio()}-03-2${Math.floor(rnd()*9)}`, colegio: e.colegio, curso: clase(e), estudianteId: e.id, estudianteNombre: e.nombre,
+        momento: 'Inicio', titulo: 'La lluvia en el campo', ppm, exactitud: exa, calidad: calidadSugerida(r, b), velocidad: velocidad(ppm, b), conteo, audioUrl: ''};
+    });
+  }
+  return {docente: {nombre: 'Docente demo', colegio: '', rol: 'admin'}, estudiantes: est, textos: TEXTOS_DEMO, bandas: BANDAS_DEMO,
+    evaluados: filas.filter(f => f.anio === hoyAnio()).map(f => f.estudianteId + '|' + f.momento), filasDemo: filas};
+}
+
+// ===================== API =====================
+async function api(accion, datos){
+  const r = await fetch(API_URL, {method: 'POST', body: JSON.stringify(Object.assign({accion, codigo: S.codigo}, datos))});
+  const j = await r.json();
+  if(!j.ok) throw new Error(j.error || 'Error del servidor');
+  return j;
+}
+const blobBase64 = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1]); f.onerror = rej; f.readAsDataURL(b); });
+
+// ===================== ESTADO =====================
+const S = {codigo: '', d: null, vista: 'ev', l: nuevaLectura()};
+function nuevaLectura(){ return {fase: 'prep', marcas: {}, fin: null, sug: null, trans: '', seg: 0, t0: 0, audio: null, audioUrl: '', calidad: '', voz: null, grabP: null}; }
+const pal = () => S.pal || [];
+
+// ===================== RECONOCIMIENTO DE VOZ =====================
+let dict = null, dictOn = null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(window.claude && window.claude.use){
+  window.claude.use('dictation').then(d => {
+    if(!d) return; dict = d; $('#o-voz').checked = true;
+    let finales = '', parcial = '';
+    d.onPartial(({text}) => { parcial = text; dictOn && dictOn(finales + ' ' + parcial); });
+    d.onFinal(({text}) => { finales += ' ' + text; parcial = ''; dictOn && dictOn(finales); });
+    dict.reset = () => { finales = ''; parcial = ''; };
+    vozInfo();
+  }).catch(() => {});
+}
+function vozInfo(){
+  const ok = !!(dict || SR);
+  $('#o-voz').disabled = !ok;
+  if(!ok){ $('#o-voz').checked = false; $('#o-voz-n').textContent = 'No disponible en este navegador. Usa Google Chrome.'; }
+  else $('#o-voz-n').textContent = 'Sugiere palabras omitidas o cambiadas. El docente decide.';
+}
+function iniciarVoz(onTexto){
+  if(dict){
+    dict.reset(); dictOn = onTexto;
+    dict.start().catch(() => toast('No se pudo activar el reconocimiento de voz'));
+    return {stop: async () => { try{ await dict.stop(); }catch(e){} dictOn = null; }};
+  }
+  if(!SR) return null;
+  const r = new SR(); let activo = true, base = '', cur = '';
+  r.lang = 'es-CL'; r.continuous = true; r.interimResults = true;
+  r.onresult = e => {
+    let fin = '', par = '';
+    for(let i = 0; i < e.results.length; i++){ const t = e.results[i][0].transcript; if(e.results[i].isFinal) fin += ' ' + t; else par += ' ' + t; }
+    cur = fin; onTexto(base + fin + par);
+  };
+  r.onend = () => { if(activo){ base += cur; cur = ''; try{ r.start(); }catch(e){} } };
+  r.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ activo = false; toast('El navegador no permitió el reconocimiento de voz'); } };
+  try{ r.start(); }catch(e){ return null; }
+  return {stop: async () => { activo = false; try{ r.stop(); }catch(e){} await new Promise(res => setTimeout(res, 400)); }};
+}
+
+// ===================== GRABACIÓN =====================
+async function iniciarGrabacion(){
+  const st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}});
+  const tipos = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'];
+  const mime = window.MediaRecorder && MediaRecorder.isTypeSupported ? tipos.find(m => MediaRecorder.isTypeSupported(m)) || '' : '';
+  const rec = new MediaRecorder(st, mime ? {mimeType: mime, audioBitsPerSecond: 32000} : {});
+  const trozos = [];
+  rec.ondataavailable = e => { if(e.data.size) trozos.push(e.data); };
+  rec.start(1000);
+  return {stop: () => new Promise(res => {
+    rec.onstop = () => { st.getTracks().forEach(t => t.stop()); res(new Blob(trozos, {type: rec.mimeType || mime || 'audio/webm'})); };
+    rec.stop();
+  })};
+}
+
+// ===================== SELECCIÓN =====================
+function estudiantesDe(col, cur){ return S.d.estudiantes.filter(e => (!col || e.colegio === col) && (!cur || clase(e) === cur)); }
+function llenarSel(){
+  const d = S.d, pref = leerLocal('dl-sel') || {};
+  const cols = uniq(d.estudiantes.map(e => e.colegio)).sort();
+  opciones($('#s-col'), cols, pref.col && cols.includes(pref.col) ? pref.col : cols[0]);
+  $('#s-mom').value = pref.mom || 'Inicio';
+  llenarCursos(pref.cur);
+}
+function llenarCursos(pref){
+  const curs = uniq(estudiantesDe($('#s-col').value).map(clase)).sort(ordenCurso);
+  opciones($('#s-cur'), curs, pref && curs.includes(pref) ? pref : curs[0]);
+  llenarEst();
+}
+function llenarEst(prefId){
+  const mom = $('#s-mom').value, ev = new Set(S.d.evaluados);
+  const lista = estudiantesDe($('#s-col').value, $('#s-cur').value).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const primero = lista.find(e => !ev.has(e.id + '|' + mom)) || lista[0];
+  opciones($('#s-est'), lista.map(e => [e.id, e.nombre + (ev.has(e.id + '|' + mom) ? ' (evaluado)' : '')]), prefId || (primero && primero.id));
+  llenarTextos();
+}
+function nivelActual(){ const e = S.d.estudiantes.find(x => x.id === $('#s-est').value); return e ? e.curso : ''; }
+function llenarTextos(){
+  const niv = nivelActual(), mom = $('#s-mom').value;
+  const tx = S.d.textos.slice().sort((a, b) => (b.curso === niv) - (a.curso === niv) || (b.momento === mom) - (a.momento === mom) || ordenCurso(a.curso, b.curso));
+  const elegido = tx.find(t => t.curso === niv && t.momento === mom) || tx.find(t => t.curso === niv) || tx[0];
+  opciones($('#s-tex'), tx.map(t => [t.id, `${t.curso} · ${t.momento} · ${t.titulo}`]), elegido && elegido.id);
+  guardarLocal('dl-sel', {col: $('#s-col').value, cur: $('#s-cur').value, mom});
+  cargarTexto();
+}
+function textoActual(){ return S.d.textos.find(t => t.id === $('#s-tex').value); }
+function cargarTexto(){
+  if(S.l.fase === 'leyendo') return;
+  const t = textoActual();
+  S.l = nuevaLectura();
+  S.pal = t ? tokenizar(t.texto) : [];
+  $('#titulo').textContent = t ? t.titulo : 'No hay textos cargados';
+  const pars = [];
+  pal().forEach((w, i) => { (pars[w.p] = pars[w.p] || []).push(`<span class="w" data-i="${i}">${esc(w.t)}</span>`); });
+  $('#texto').innerHTML = pars.filter(Boolean).map(p => `<p>${p.join(' ')}</p>`).join('');
+  pintar(); panel();
+}
+
+// ===================== PINTAR TEXTO =====================
+function finEfectivo(){ const L = S.l; return L.fin !== null ? L.fin : (L.sug && L.sug.fin >= 0 && L.fase !== 'prep' ? L.sug.fin : null); }
+function pintar(){
+  const L = S.l, fin = finEfectivo(), est = L.sug ? L.sug.estado : [];
+  document.querySelectorAll('#texto .w').forEach(sp => {
+    const i = +sp.dataset.i, m = L.marcas[i] || [];
+    const err = m.some(t => INCORRECTA[t] || t === 'insercion'), obs = m.length && !err;
+    sp.className = 'w' + (err ? ' e' : obs ? ' o' : '') +
+      (!m.length && est[i] === 'ok' ? ' k' : '') + (!m.length && (est[i] === 'dif' || est[i] === 'omit') ? ' s' : '') +
+      (fin === i ? ' f' : '') + (fin !== null && i > fin && L.fase !== 'leyendo' ? ' x' : '') +
+      (L.fase === 'leyendo' && L.sug && i === L.sug.fin + 1 ? ' c' : '');
+  });
+}
+
+// ===================== PANEL LATERAL =====================
+const mmss = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function resultado(){ const L = S.l; return calcular(pal().length, L.marcas, finEfectivo(), L.seg); }
+function bandasActuales(){ return S.d.bandas[nivelActual()] || null; }
+function panel(){
+  const L = S.l;
+  $('#c-prep').hidden = L.fase !== 'prep';
+  $('#c-lee').hidden = L.fase !== 'leyendo';
+  $('#c-rev').hidden = L.fase !== 'revision';
+  ['#s-col','#s-cur','#s-est','#s-mom','#s-tex'].forEach(s => $(s).disabled = L.fase === 'leyendo');
+  if(L.fase === 'prep'){
+    $('#reloj').textContent = '0:00';
+    const ya = S.d.evaluados.includes($('#s-est').value + '|' + $('#s-mom').value);
+    $('#estado').textContent = ya ? 'Este estudiante ya tiene evaluación en este momento' : 'Listo para comenzar';
+    $('#b-ini').disabled = !pal().length || !$('#s-est').value;
+  }
+  if(L.fase === 'revision'){
+    const r = resultado(), b = bandasActuales();
+    $('#reloj').textContent = mmss(L.seg);
+    $('#estado').textContent = `${r.ppm} palabras correctas por minuto`;
+    $('#met').innerHTML = [[r.ppm, 'PPM'], [r.exactitud + '%', 'Exactitud'], [r.leidas, 'Palabras leídas'], [r.errores, 'Errores'],
+      [velocidad(r.ppm, b) || '-', 'Velocidad'], [r.correctas, 'Correctas']].map(([v, t]) => `<div><b>${esc(v)}</b><span>${t}</span></div>`).join('');
+    const sugerida = calidadSugerida(r, b);
+    if(!L.calidad) L.calidad = sugerida;
+    $('#cal').innerHTML = CALIDADES.map(c => `<button data-c="${esc(c)}" aria-pressed="${c === L.calidad}">${esc(c)}${c === sugerida ? '<em>sugerida</em>' : ''}</button>`).join('');
+    const nSug = L.sug ? L.sug.estado.filter((e, i) => (e === 'dif' || e === 'omit') && !(L.marcas[i] || []).length).length : 0;
+    $('#sug').innerHTML = L.sug && L.trans.trim() ? `<button class="btn" id="b-sug" style="width:100%"${nSug ? '' : ' disabled'}>Aplicar ${nSug} sugerencia${nSug === 1 ? '' : 's'} del reconocimiento</button>` : '';
+    if($('#aud').dataset.u !== L.audioUrl){ $('#aud').dataset.u = L.audioUrl; $('#aud').innerHTML = L.audioUrl ? `<audio controls src="${L.audioUrl}"></audio>` : ''; }
+  }
+}
+
+// ===================== FLUJO DE LECTURA =====================
+let timer, alinT;
+function comenzar(){
+  const L = S.l = nuevaLectura();
+  L.limite = $('#o-min').checked;
+  L.modo = [$('#o-grab').checked && 'grabación', $('#o-voz').checked && 'voz', 'cronómetro'].filter(Boolean).join(' + ');
+  if($('#o-voz').checked) L.voz = iniciarVoz(t => { L.trans = t; if(!alinT) alinT = setTimeout(alinearAhora, 250); });
+  if($('#o-grab').checked){
+    if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder){
+      L.grabP = iniciarGrabacion();
+      L.grabP.catch(() => toast('Sin acceso al micrófono: se evalúa solo con cronómetro'));
+    } else toast('Este navegador no permite grabar: se evalúa solo con cronómetro');
+  }
+  L.t0 = performance.now(); L.fase = 'leyendo';
+  $('#estado').textContent = 'Leyendo…';
+  timer = setInterval(() => {
+    const s = (performance.now() - L.t0) / 1000;
+    $('#reloj').textContent = mmss(s);
+    if(L.limite && s >= 60) terminar();
+  }, 200);
+  pintar(); panel();
+}
+function alinearAhora(){
+  alinT = null;
+  const L = S.l;
+  L.sug = alinear(pal().map(w => w.n), normHabla(L.trans));
+  if(L.fase === 'leyendo' && L.sug.fin >= pal().length - 1 && !L.limite) {/* llegó al final: el docente decide cuándo terminar */}
+  pintar(); if(L.fase === 'revision') panel();
+}
+async function terminar(){
+  const L = S.l; if(L.fase !== 'leyendo') return;
+  clearInterval(timer);
+  L.seg = Math.round(Math.min(L.limite ? 60 : 1e9, (performance.now() - L.t0) / 1000) * 10) / 10;
+  L.fase = 'revision';
+  $('#estado').textContent = 'Procesando…';
+  pintar(); panel();
+  if(L.voz){ await L.voz.stop(); alinearAhora(); }
+  if(L.grabP){ try{ const g = await L.grabP; L.audio = await g.stop(); L.audioUrl = URL.createObjectURL(L.audio); }catch(e){} }
+  if(L.fin === null && !L.sug && L.limite && L.seg >= 60) toast('Marca la última palabra que alcanzó a leer');
+  pintar(); panel();
+}
+function aplicarSugerencias(){
+  const L = S.l; if(!L.sug) return;
+  L.sug.estado.forEach((e, i) => {
+    if(i > L.sug.fin || (L.marcas[i] || []).length) return;
+    if(e === 'dif') L.marcas[i] = ['sustitucion'];
+    if(e === 'omit') L.marcas[i] = ['omision'];
+  });
+  if(L.fin === null && L.sug.fin >= 0) L.fin = L.sug.fin;
+  pintar(); panel();
+}
+async function guardar(){
+  const L = S.l, r = resultado(), t = textoActual(), e = S.d.estudiantes.find(x => x.id === $('#s-est').value);
+  if(!e || !t) return;
+  const ev = {
+    colegio: e.colegio, curso: clase(e), estudianteId: e.id, estudianteNombre: e.nombre, momento: $('#s-mom').value,
+    textoId: t.id, titulo: t.titulo, palabrasTexto: pal().length, leidas: r.leidas, errores: r.errores, correctas: r.correctas,
+    segundos: L.seg, ppm: r.ppm, exactitud: r.exactitud, calidad: L.calidad, velocidad: velocidad(r.ppm, bandasActuales()),
+    calidadSugerida: calidadSugerida(r, bandasActuales()), modo: L.modo, conteo: r.conteo, observaciones: $('#obs').value.trim(),
+    detalle: Object.keys(L.marcas).filter(i => (L.marcas[i] || []).length).map(i => ({i: +i, palabra: pal()[i].t, tipos: L.marcas[i]}))
+  };
+  const b = $('#b-guar'); b.disabled = true; b.textContent = 'Guardando…';
+  try{
+    if(DEMO){
+      S.d.filasDemo.push(Object.assign({anio: hoyAnio(), fecha: new Date().toLocaleDateString('sv'), audioUrl: ''}, ev));
+      guardarLocal('dl-demo-res', S.d.filasDemo);
+    } else {
+      const audio = L.audio && L.audio.size ? {mime: L.audio.type, base64: await blobBase64(L.audio)} : null;
+      await api('guardar', {evaluacion: ev, audio});
+    }
+    S.d.evaluados.push(e.id + '|' + ev.momento);
+    toast(DEMO ? `Guardado (demo): ${e.nombre}, ${r.ppm} PPM` : `Guardado en Drive: ${e.nombre}, ${r.ppm} PPM`);
+    $('#obs').value = '';
+    llenarEst();
+  } catch(err){ toast('No se pudo guardar: ' + err.message + '. Revisa la conexión e intenta de nuevo.'); }
+  b.disabled = false; b.textContent = 'Guardar evaluación';
+}
+
+// ===================== MENÚ DE PALABRA =====================
+let mIdx = null;
+function abrirMenu(i, el){
+  if(S.l.fase === 'prep') { toast('Primero presiona "Comenzar lectura"'); return; }
+  mIdx = i;
+  $('#m-pal').textContent = pal()[i].t;
+  menuChips();
+  const m = $('#menu'); m.classList.add('on');
+  const r = el.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  let top = r.bottom + 8; if(top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
+  m.style.top = top + 'px'; m.style.left = Math.min(Math.max(8, r.left), innerWidth - w - 8) + 'px';
+}
+function menuChips(){
+  const m = S.l.marcas[mIdx] || [];
+  $('#m-err').innerHTML = TIPOS.map(t => `<button data-t="${t.k}" class="${t.m ? '' : 'obs'}" aria-pressed="${m.includes(t.k)}">${t.n}</button>`).join('');
+}
+function cerrarMenu(){ $('#menu').classList.remove('on'); mIdx = null; }
+
+// ===================== REPORTES =====================
+let filasRep = [];
+async function cargarReporte(){
+  $('#r-cuerpo').innerHTML = '<p class="sub">Cargando…</p>';
+  try{
+    filasRep = DEMO ? S.d.filasDemo : (await api('reporte', {})).filas;
+  } catch(err){ $('#r-cuerpo').innerHTML = `<p class="vacio">No se pudo cargar: ${esc(err.message)}</p>`; return; }
+  const anios = uniq(filasRep.map(f => String(f.anio))).sort().reverse();
+  if(!anios.length) anios.push(String(hoyAnio()));
+  opciones($('#f-anio'), anios, $('#f-anio').value || anios[0]);
+  filtrosRep();
+}
+function filtrosRep(){
+  const an = $('#f-anio').value;
+  const base = filasRep.filter(f => String(f.anio) === an);
+  const cols = uniq(base.map(f => f.colegio)).sort();
+  const colAct = cols.includes($('#f-col').value) ? $('#f-col').value : '';
+  opciones($('#f-col'), cols, colAct, 'Todos');
+  const curs = uniq(base.filter(f => !colAct || f.colegio === colAct).map(f => f.curso)).sort(ordenCurso);
+  const curAct = curs.includes($('#f-cur').value) ? $('#f-cur').value : (curs.length === 1 ? curs[0] : '');
+  opciones($('#f-cur'), curs, curAct, 'Todos');
+  pintarReporte();
+}
+function barras(titulo, items, total, alerta){
+  return `<div><h2>${titulo}</h2>${items.map(([n, v]) => `<div class="bar${alerta ? ' a' : ''}"><span>${esc(n)}</span><div><i style="width:${total ? Math.round(100 * v / total) : 0}%"></i></div><b>${v}</b></div>`).join('')}</div>`;
+}
+function pintarReporte(){
+  const an = $('#f-anio').value, col = $('#f-col').value, cur = $('#f-cur').value, mom = $('#f-mom').value;
+  const f = filasRep.filter(x => String(x.anio) === an && (!col || x.colegio === col) && (!cur || x.curso === cur) && (!mom || x.momento === mom));
+  $('#r-tit').textContent = cur ? `Fluidez lectora ${cur}` : col ? `Fluidez lectora ${col}` : 'Fluidez lectora de la red';
+  $('#r-sub').textContent = [an, col, mom || 'todos los momentos'].filter(Boolean).join(' · ');
+  if(!f.length){ $('#r-cuerpo').innerHTML = '<p class="vacio">Aún no hay evaluaciones con estos filtros.</p>'; return; }
+  const prom = k => Math.round(f.reduce((s, x) => s + (+x[k] || 0), 0) / f.length * 10) / 10;
+  const fluidos = f.filter(x => x.calidad === 'Fluida' || x.calidad === 'Unidades cortas').length;
+  const err = TIPOS.map(t => [t.n, f.reduce((s, x) => s + ((x.conteo || {})[t.k] || 0), 0)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const maxErr = err.length ? err[0][1] : 0;
+  $('#r-cuerpo').innerHTML =
+    `<div class="kpi"><div><b>${Math.round(prom('ppm'))}</b><span>PPM promedio</span></div>
+      <div><b>${prom('exactitud')}%</b><span>Exactitud promedio</span></div>
+      <div><b>${Math.round(100 * fluidos / f.length)}%</b><span>Lee en unidades cortas o fluido</span></div>
+      <div><b>${f.length}</b><span>Estudiantes evaluados</span></div></div>
+    <div class="graf">
+      ${barras('Calidad de la lectura', CALIDADES.slice().reverse().map(c => [c, f.filter(x => x.calidad === c).length]), f.length)}
+      ${barras('Velocidad', VELOCIDADES.slice().reverse().map(c => [c, f.filter(x => x.velocidad === c).length]), f.length)}
+      ${barras('Errores más frecuentes', err, maxErr, true)}
+    </div>
+    <h2>Detalle por estudiante</h2>
+    <div class="scroll"><table id="tabla"><thead><tr><th>Estudiante</th><th>Curso</th><th>Momento</th><th>PPM</th><th>Exactitud</th><th>Calidad</th><th>Velocidad</th><th>Fecha</th><th>Audio</th></tr></thead><tbody>
+    ${f.slice().sort((a, b) => a.ppm - b.ppm).map(x => `<tr><td>${esc(x.estudianteNombre)}</td><td>${esc(x.curso)}</td><td>${esc(x.momento)}</td><td class="n">${esc(x.ppm)}</td><td class="n">${esc(x.exactitud)}%</td><td>${esc(x.calidad)}</td><td>${esc(x.velocidad)}</td><td>${esc(x.fecha)}</td><td>${/^https:\/\//.test(x.audioUrl || '') ? `<a href="${esc(x.audioUrl)}" target="_blank" rel="noopener">Escuchar</a>` : '-'}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function copiarTabla(){
+  const t = $('#tabla'); if(!t) return;
+  const txt = [...t.rows].map(r => [...r.cells].map(c => c.textContent).join('\t')).join('\n');
+  navigator.clipboard.writeText(txt).then(() => toast('Tabla copiada: pégala en Excel o Sheets'), () => toast('No se pudo copiar'));
+}
+
+// ===================== NAVEGACIÓN =====================
+function vista(v){
+  S.vista = v;
+  $('#v-login').hidden = v !== 'login'; $('#v-ev').hidden = v !== 'ev'; $('#v-rep').hidden = v !== 'rep';
+  $('#nav').hidden = v === 'login';
+  $('#n-ev').setAttribute('aria-current', v === 'ev' ? 'page' : 'false');
+  $('#n-rep').setAttribute('aria-current', v === 'rep' ? 'page' : 'false');
+  if(v === 'rep') cargarReporte();
+}
+function entrar(d){
+  S.d = d;
+  $('#quien').textContent = d.docente.nombre + (d.docente.colegio ? ' · ' + d.docente.colegio : '');
+  if(!d.estudiantes.length){ toast('No hay estudiantes asignados a tu código'); }
+  llenarSel(); vista('ev');
+}
+async function login(ev){
+  ev.preventDefault();
+  const b = $('#b-login'); b.disabled = true; $('#l-err').textContent = '';
+  try{
+    S.codigo = $('#codigo').value.trim();
+    const d = await api('login', {});
+    try{ sessionStorage.setItem('dl-cod', S.codigo); }catch(e){}
+    entrar(d);
+  } catch(err){ $('#l-err').textContent = err.message; }
+  b.disabled = false;
+}
+
+// ===================== EVENTOS =====================
+$('#login').addEventListener('submit', login);
+$('#n-ev').onclick = () => vista('ev');
+$('#n-rep').onclick = () => vista('rep');
+$('#n-out').onclick = () => { if(DEMO){ toast('En la demostración no hay sesión que cerrar'); return; } try{ sessionStorage.removeItem('dl-cod'); }catch(e){} S.codigo = ''; S.d = null; vista('login'); };
+$('#s-col').onchange = () => llenarCursos();
+$('#s-cur').onchange = () => llenarEst();
+$('#s-est').onchange = () => llenarTextos();
+$('#s-mom').onchange = () => llenarEst($('#s-est').value);
+$('#s-tex').onchange = cargarTexto;
+$('#b-ini').onclick = comenzar;
+$('#b-fin').onclick = terminar;
+$('#b-desc').onclick = () => { cargarTexto(); toast('Lectura descartada'); };
+$('#b-guar').onclick = guardar;
+$('#texto').addEventListener('click', e => { const w = e.target.closest('.w'); if(w) abrirMenu(+w.dataset.i, w); });
+$('#m-err').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b || mIdx === null) return;
+  const m = S.l.marcas[mIdx] = S.l.marcas[mIdx] || [], k = b.dataset.t, p = m.indexOf(k);
+  if(p >= 0) m.splice(p, 1); else m.push(k);
+  menuChips(); pintar(); panel();
+});
+$('#m-fin').onclick = () => { S.l.fin = mIdx; cerrarMenu(); pintar(); panel(); };
+$('#m-lim').onclick = () => { delete S.l.marcas[mIdx]; if(S.l.fin === mIdx) S.l.fin = null; cerrarMenu(); pintar(); panel(); };
+$('#m-ok').onclick = cerrarMenu;
+$('#menu').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('keydown', e => { if(e.key === 'Escape') cerrarMenu(); });
+document.addEventListener('click', e => { if(mIdx !== null && !e.target.closest('#menu') && !e.target.closest('.w')) cerrarMenu(); });
+$('#sug').addEventListener('click', e => { if(e.target.id === 'b-sug') aplicarSugerencias(); });
+$('#cal').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ S.l.calidad = b.dataset.c; panel(); } });
+['#f-anio','#f-col','#f-cur'].forEach(s => $(s).onchange = filtrosRep);
+$('#f-mom').onchange = pintarReporte;
+$('#b-copy').onclick = copiarTabla;
+$('#b-print').onclick = () => { try{ window.print(); }catch(e){ toast('Imprime desde el menú del navegador'); } };
+
+// ===================== INICIO =====================
+vozInfo();
+if(DEMO){
+  $('#demo').hidden = false;
+  $('#o-grab').checked = false;
+  entrar(demoDatos());
+} else {
+  let guardado = ''; try{ guardado = sessionStorage.getItem('dl-cod') || ''; }catch(e){}
+  if(guardado){ S.codigo = guardado; api('login', {}).then(entrar).catch(() => vista('login')); }
+  else vista('login');
+}
+}
+</script>
+</body>
+</html>
